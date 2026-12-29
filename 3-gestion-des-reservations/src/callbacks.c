@@ -1,13 +1,18 @@
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
 #include <string.h>
 #include <time.h>
 #include <gtk/gtk.h>
-#include <glade/glade.h>
+#include "support.h"
+#include "callbacks.h"
 #include "reservation.h"
 
-static GladeXML *xml;
-static char moi[20] = "P001", sel_vol[20] = "", sel_res[20] = "";
+static GtkWidget *win;
+static char moi[20] = "12345678", sel_vol[20] = "", sel_res[20] = "";
 
-#define W(n) glade_xml_get_widget(xml, n)
+#define W(n) lookup_widget(win, n)
 #define TXT(n) gtk_entry_get_text(GTK_ENTRY(W(n)))
 #define SET(n, s) gtk_entry_set_text(GTK_ENTRY(W(n)), s)
 #define LBL(n, s) gtk_label_set_text(GTK_LABEL(W(n)), s)
@@ -17,7 +22,6 @@ static char moi[20] = "P001", sel_vol[20] = "", sel_res[20] = "";
 #define CHECK(n, v) gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(W(n)), v)
 #define IDX(n) gtk_combo_box_get_active(GTK_COMBO_BOX(W(n)))
 #define SETIDX(n, i) gtk_combo_box_set_active(GTK_COMBO_BOX(W(n)), i)
-#define H G_MODULE_EXPORT void
 
 static void msg(const char *s)
 {
@@ -25,6 +29,28 @@ static void msg(const char *s)
         GTK_MESSAGE_INFO, GTK_BUTTONS_OK, "%s", s);
     gtk_dialog_run(GTK_DIALOG(d));
     gtk_widget_destroy(d);
+}
+static int confirmer(const char *question)
+{
+    GtkWidget *d = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL,
+        GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO, "%s", question);
+    int reponse = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    return reponse == GTK_RESPONSE_YES;
+}
+static int vol_complet(Reservation r)
+{
+    Reservation x;
+    if (r.statut == 2) return 0;
+    if (chercher_res(r.id, &x) && x.statut != 2 && !strcmp(x.vol, r.vol)) return 0;
+    return places_libres(r.vol) <= 0;
+}
+static int vol_parti(Vol v)
+{
+    struct tm t = {0};
+    t.tm_mday = v.d.j; t.tm_mon = v.d.m - 1; t.tm_year = v.d.a - 1900;
+    t.tm_hour = v.d.h; t.tm_min = v.d.mn; t.tm_isdst = -1;
+    return difftime(mktime(&t), time(NULL)) <= 0;
 }
 static void nombre(const char *lbl, const char *fmt, double v)
 {
@@ -95,6 +121,12 @@ static void trier(void)
     gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(m), 0,
         ON("radio_res_decroissant") ? GTK_SORT_DESCENDING : GTK_SORT_ASCENDING);
 }
+static void compter(const char *lbl, const char *fmt, GtkListStore *s)
+{
+    char t[60];
+    sprintf(t, fmt, gtk_tree_model_iter_n_children(GTK_TREE_MODEL(s), NULL));
+    LBL(lbl, t);
+}
 /* filtre : 0 tout, 1 recherche, 2 classe/statut/date, 3 mes reservations */
 static void afficher_res(const char *tree, int filtre)
 {
@@ -126,6 +158,13 @@ static void afficher_res(const char *tree, int filtre)
     }
     fclose(f);
     if (filtre != 3) trier();
+    compter(filtre == 3 ? "label_pas_mes_compteur" : "label_res_compteur",
+        "%d réservation(s) affichée(s)", s);
+    if (filtre == 0) {
+        char *vol = combo_txt("combo_res_vol");
+        if (vol) nombre("label_res_places", "%.0f", places_libres(vol));
+        g_free(vol);
+    }
 }
 static void afficher_vols(int filtre)
 {
@@ -147,6 +186,7 @@ static void afficher_vols(int filtre)
         ligne(s, v.id, v.dep, v.dest, d, a, p, n);
     }
     fclose(f);
+    compter("label_pas_vols_compteur", "%d vol(s) affiché(s)", s);
 }
 static int date_ok(int j, int m, int a)
 {
@@ -168,6 +208,8 @@ static int valide(Reservation r)
     else if (!cin_ok(r.passager)) msg("CIN : 8 chiffres");
     else if (!date_ok(r.date.j, r.date.m, r.date.a)) msg("Date invalide");
     else if (!chercher_vol(r.vol, &v)) msg("Choisissez un vol");
+    else if (r.statut != 2 && vol_parti(v)) msg("Ce vol est déjà parti");
+    else if (vol_complet(r)) msg("Vol complet");
     else if (r.lettre < 0) msg("Choisissez un siège");
     else if (r.statut != 2 && siege_occupe(r)) msg("Siège déjà réservé");
     else if (r.statut != 2 && conflit_horaire(r, autre)) {
@@ -199,11 +241,11 @@ static void prix_admin(void)
 {
     nombre("label_res_prix", "%.2f DT", saisie_admin().prix);
 }
-H on_btn_res_calculer_clicked(void) { prix_admin(); }
-H on_radio_res_classe_toggled(void) { prix_admin(); }
-H on_check_res_service_toggled(void) { prix_admin(); }
-H on_spin_res_nb_bagages_value_changed(void) { prix_admin(); }
-H on_combo_res_vol_changed(void)
+void on_btn_res_calculer_clicked(GtkButton *button, gpointer user_data) { prix_admin(); }
+void on_radio_res_classe_toggled(GtkToggleButton *togglebutton, gpointer user_data) { prix_admin(); }
+void on_check_res_service_toggled(GtkToggleButton *togglebutton, gpointer user_data) { prix_admin(); }
+void on_spin_res_nb_bagages_value_changed(GtkSpinButton *spinbutton, gpointer user_data) { prix_admin(); }
+void on_combo_res_vol_changed(GtkComboBox *combobox, gpointer user_data)
 {
     Reservation r = saisie_admin();
     nombre("label_res_places", "%.0f", places_libres(r.vol));
@@ -218,32 +260,33 @@ H on_combo_res_vol_changed(void)
     }
     prix_admin();
 }
-H on_btn_res_ajouter_clicked(void)
+void on_btn_res_ajouter_clicked(GtkButton *button, gpointer user_data)
 {
     Reservation r = saisie_admin();
     if (!valide(r)) return;
     msg(ajouter_res(r) ? "Réservation ajoutée" : "Ce numéro existe déjà");
     afficher_res("treeview_reservations", 0);
 }
-H on_btn_res_modifier_clicked(void)
+void on_btn_res_modifier_clicked(GtkButton *button, gpointer user_data)
 {
     Reservation r = saisie_admin();
     if (!valide(r)) return;
     msg(modifier_res(r) ? "Réservation modifiée" : "Introuvable");
     afficher_res("treeview_reservations", 0);
 }
-H on_btn_res_supprimer_clicked(void)
+void on_btn_res_supprimer_clicked(GtkButton *button, gpointer user_data)
 {
+    if (!confirmer("Supprimer cette réservation ?")) return;
     msg(supprimer_res(TXT("entry_res_id")) ? "Supprimée" : "Introuvable");
     afficher_res("treeview_reservations", 0);
 }
-H on_btn_res_vider_clicked(void)
+void on_btn_res_vider_clicked(GtkButton *button, gpointer user_data)
 {
     SET("entry_res_id", ""); SET("entry_res_passager", "");
     SETIDX("combo_res_vol", -1); SETIDX("combo_res_lettre", -1);
     CHECK("check_res_repas", FALSE); CHECK("check_res_pmr", FALSE); CHECK("check_res_bagage", FALSE);
 }
-H on_treeview_reservations_cursor_changed(GtkTreeView *t)
+void on_treeview_reservations_cursor_changed(GtkTreeView *t, gpointer user_data)
 {
     char id[20];
     Reservation r;
@@ -266,15 +309,15 @@ H on_treeview_reservations_cursor_changed(GtkTreeView *t)
     if (r.bagages) SPIN("spin_res_nb_bagages", r.bagages);
     prix_admin();
 }
-H on_treeview_reservations_row_activated(void) {}
-H on_btn_res_rechercher_clicked(void) { afficher_res("treeview_reservations", 1); }
-H on_btn_res_filtrer_clicked(void) { afficher_res("treeview_reservations", 2); }
-H on_btn_res_reinitialiser_clicked(void) { afficher_res("treeview_reservations", 0); }
-H on_combo_res_f_classe_changed(void) { afficher_res("treeview_reservations", 2); }
-H on_combo_res_f_statut_changed(void) { afficher_res("treeview_reservations", 2); }
-H on_check_res_f_date_toggled(void) { afficher_res("treeview_reservations", 2); }
-H on_radio_res_croissant_toggled(void) { trier(); }
-H on_radio_res_decroissant_toggled(void) { trier(); }
+void on_treeview_reservations_row_activated(GtkTreeView *treeview, GtkTreePath *path, GtkTreeViewColumn *column, gpointer user_data) {}
+void on_btn_res_rechercher_clicked(GtkButton *button, gpointer user_data) { afficher_res("treeview_reservations", 1); }
+void on_btn_res_filtrer_clicked(GtkButton *button, gpointer user_data) { afficher_res("treeview_reservations", 2); }
+void on_btn_res_reinitialiser_clicked(GtkButton *button, gpointer user_data) { afficher_res("treeview_reservations", 0); }
+void on_combo_res_f_classe_changed(GtkComboBox *combobox, gpointer user_data) { afficher_res("treeview_reservations", 2); }
+void on_combo_res_f_statut_changed(GtkComboBox *combobox, gpointer user_data) { afficher_res("treeview_reservations", 2); }
+void on_check_res_f_date_toggled(GtkToggleButton *togglebutton, gpointer user_data) { afficher_res("treeview_reservations", 2); }
+void on_radio_res_croissant_toggled(GtkToggleButton *togglebutton, gpointer user_data) { trier(); }
+void on_radio_res_decroissant_toggled(GtkToggleButton *togglebutton, gpointer user_data) { trier(); }
 
 /* ---------- Passager ---------- */
 static Reservation saisie_passager(void)
@@ -299,7 +342,7 @@ static void prix_passager(void)
 {
     Reservation r = saisie_passager();
     Vol v;
-    float services = 25 * r.repas + 60 * r.bagages;
+    float services = 20 * r.repas + 15 * r.pmr + 40 * r.bagages;
     if (!chercher_vol(r.vol, &v)) return;
     nombre("label_pas_base", "%.2f DT", v.prix);
     nombre("label_pas_supclasse", "%.2f DT", r.prix - v.prix - services);
@@ -307,14 +350,14 @@ static void prix_passager(void)
     nombre("label_pas_remise", "%.2f DT", 0);
     nombre("label_pas_total", "%.2f DT", r.prix);
 }
-H on_btn_pas_calculer_clicked(void) { prix_passager(); }
-H on_radio_pas_classe_toggled(void) { prix_passager(); }
-H on_check_pas_service_toggled(void) { prix_passager(); }
-H on_spin_pas_nb_bagages_value_changed(void) { prix_passager(); }
-H on_check_pas_date_toggled(void) {}
-H on_btn_pas_rechercher_clicked(void) { afficher_vols(1); }
-H on_btn_pas_tous_clicked(void) { afficher_vols(0); }
-H on_treeview_pas_vols_cursor_changed(GtkTreeView *t)
+void on_btn_pas_calculer_clicked(GtkButton *button, gpointer user_data) { prix_passager(); }
+void on_radio_pas_classe_toggled(GtkToggleButton *togglebutton, gpointer user_data) { prix_passager(); }
+void on_check_pas_service_toggled(GtkToggleButton *togglebutton, gpointer user_data) { prix_passager(); }
+void on_spin_pas_nb_bagages_value_changed(GtkSpinButton *spinbutton, gpointer user_data) { prix_passager(); }
+void on_check_pas_date_toggled(GtkToggleButton *togglebutton, gpointer user_data) {}
+void on_btn_pas_rechercher_clicked(GtkButton *button, gpointer user_data) { afficher_vols(1); }
+void on_btn_pas_tous_clicked(GtkButton *button, gpointer user_data) { afficher_vols(0); }
+void on_treeview_pas_vols_cursor_changed(GtkTreeView *t, gpointer user_data)
 {
     if (!selection(t, sel_vol)) return;
     LBL("label_pas_volsel", sel_vol);
@@ -333,7 +376,7 @@ static void actualiser(void)
         if (!strcmp(r.passager, moi) && r.statut != 2) gtk_combo_box_append_text(c, r.id);
     fclose(f);
 }
-H on_btn_pas_confirmer_clicked(void)
+void on_btn_pas_confirmer_clicked(GtkButton *button, gpointer user_data)
 {
     Reservation r = saisie_passager();
     if (!valide(r)) return;
@@ -342,15 +385,15 @@ H on_btn_pas_confirmer_clicked(void)
     actualiser();
     afficher_vols(0);
 }
-H on_btn_pas_vider_clicked(void)
+void on_btn_pas_vider_clicked(GtkButton *button, gpointer user_data)
 {
     sel_vol[0] = '\0';
     LBL("label_pas_volsel", "-");
     SETIDX("combo_pas_lettre", -1);
 }
-H on_btn_pas_mes_actualiser_clicked(void) { actualiser(); }
-H on_combo_pas_mes_statut_changed(void) { afficher_res("treeview_pas_mes_res", 3); }
-H on_treeview_pas_mes_res_cursor_changed(GtkTreeView *t)
+void on_btn_pas_mes_actualiser_clicked(GtkButton *button, gpointer user_data) { actualiser(); }
+void on_combo_pas_mes_statut_changed(GtkComboBox *combobox, gpointer user_data) { afficher_res("treeview_pas_mes_res", 3); }
+void on_treeview_pas_mes_res_cursor_changed(GtkTreeView *t, gpointer user_data)
 {
     Reservation r;
     Vol v;
@@ -370,7 +413,7 @@ H on_treeview_pas_mes_res_cursor_changed(GtkTreeView *t)
     CHECK("check_pas_m_bagage", r.bagages > 0);
     if (r.bagages) SPIN("spin_pas_m_nb_bagages", r.bagages);
 }
-H on_btn_pas_m_enregistrer_clicked(void)
+void on_btn_pas_m_enregistrer_clicked(GtkButton *button, gpointer user_data)
 {
     Reservation r;
     if (!chercher_res(sel_res, &r) || strcmp(r.passager, moi) || r.statut == 2) {
@@ -385,8 +428,8 @@ H on_btn_pas_m_enregistrer_clicked(void)
     if (modifier_res(r)) msg("Modification enregistrée");
     actualiser();
 }
-H on_check_pas_m_service_toggled(void) {}
-H on_spin_pas_m_nb_bagages_value_changed(void) {}
+void on_check_pas_m_service_toggled(GtkToggleButton *togglebutton, gpointer user_data) {}
+void on_spin_pas_m_nb_bagages_value_changed(GtkSpinButton *spinbutton, gpointer user_data) {}
 static int res_a_annuler(Reservation *r)
 {
     char *id = combo_txt("combo_pas_a_reservation");
@@ -394,23 +437,43 @@ static int res_a_annuler(Reservation *r)
     g_free(id);
     return ok;
 }
-H on_btn_pas_a_calculer_clicked(void)
+void on_btn_pas_a_calculer_clicked(GtkButton *button, gpointer user_data)
 {
     Reservation r;
     float m;
     if (!res_a_annuler(&r)) return;
     m = remboursement(r);
     LBL("label_pas_a_vol", r.vol);
+    {
+        Vol v;
+        struct tm t = {0};
+        char d[40];
+        if (chercher_vol(r.vol, &v)) {
+            sprintf(d, "%02d/%02d/%d %02d:%02d", v.d.j, v.d.m, v.d.a, v.d.h, v.d.mn);
+            LBL("label_pas_a_depart", d);
+            t.tm_mday = v.d.j; t.tm_mon = v.d.m - 1; t.tm_year = v.d.a - 1900;
+            t.tm_hour = v.d.h; t.tm_min = v.d.mn; t.tm_isdst = -1;
+            nombre("label_pas_a_delai", "%.0f h", difftime(mktime(&t), time(NULL)) / 3600);
+        }
+    }
     nombre("label_pas_a_paye", "%.2f DT", r.prix);
     nombre("label_pas_a_taux", "%.0f %%", r.prix > 0 ? 100 * m / r.prix : 0);
     nombre("label_pas_a_rembourse", "%.2f DT", m);
 }
-H on_combo_pas_a_reservation_changed(void) { on_btn_pas_a_calculer_clicked(); }
-H on_btn_pas_a_confirmer_clicked(void)
+void on_combo_pas_a_reservation_changed(GtkComboBox *combobox, gpointer user_data) { on_btn_pas_a_calculer_clicked(NULL, NULL); }
+void on_btn_pas_a_confirmer_clicked(GtkButton *button, gpointer user_data)
 {
     Reservation r;
     char s[80];
     if (!res_a_annuler(&r)) { msg("Choisissez une réservation"); return; }
+    {
+        Vol v;
+        if (chercher_vol(r.vol, &v) && vol_parti(v)) {
+            msg("Vol déjà parti : annulation impossible");
+            return;
+        }
+    }
+    if (!confirmer("Annuler cette réservation ?")) return;
     sprintf(s, "Réservation annulée. Remboursement : %.2f DT", remboursement(r));
     r.statut = 2;
     if (modifier_res(r)) msg(s);
@@ -419,52 +482,27 @@ H on_btn_pas_a_confirmer_clicked(void)
 }
 
 /* ---------- Général ---------- */
-H on_btn_deconnexion_clicked(void) { gtk_main_quit(); }
-H on_fenetre_reservations_destroy(void) { gtk_main_quit(); }
-H on_fenetre_reservations_passager_destroy(void) { gtk_main_quit(); }
-H on_btn_conflit_ok_clicked(void) { gtk_widget_hide(W("dialog_conflit")); }
+void on_btn_deconnexion_clicked(GtkButton *button, gpointer user_data) { gtk_main_quit(); }
+void on_fenetre_reservations_destroy(GtkObject *object, gpointer user_data) { gtk_main_quit(); }
+void on_fenetre_reservations_passager_destroy(GtkObject *object, gpointer user_data) { gtk_main_quit(); }
+void on_btn_conflit_ok_clicked(GtkButton *button, gpointer user_data) { gtk_widget_hide(gtk_widget_get_toplevel(GTK_WIDGET(button))); }
 
-static void combo_texte(const char *n)
+/* appelée par main.c après la création de la fenêtre */
+void initialiser(GtkWidget *w, int passager, const char *cin)
 {
-    GtkComboBox *c = GTK_COMBO_BOX(W(n));
-    GtkListStore *s;
-    GtkCellRenderer *cell;
-    if (gtk_combo_box_get_model(c)) return;
-    s = gtk_list_store_new(1, G_TYPE_STRING);
-    gtk_combo_box_set_model(c, GTK_TREE_MODEL(s));
-    g_object_unref(s);
-    cell = gtk_cell_renderer_text_new();
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(c), cell, TRUE);
-    gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(c), cell, "text", 0, NULL);
-}
-int main(int argc, char *argv[])
-{
-    int passager;
-    const char *fen;
     Vol v;
     FILE *f;
-    gtk_init(&argc, &argv);
-    passager = argc > 1 && !strcmp(argv[1], "passager");
-    if (argc > 2) g_strlcpy(moi, argv[2], 20);
-    fen = passager ? "fenetre_reservations_passager" : "fenetre_reservations";
-    xml = glade_xml_new("reservation.glade", fen, NULL);
-    if (!xml) return 1;
+    win = w;
+    if (cin) g_strlcpy(moi, cin, 20);
     if (passager) {
-        combo_texte("combo_pas_a_reservation");
-        glade_xml_signal_autoconnect(xml);
         afficher_vols(0);
         actualiser();
     } else {
-        combo_texte("combo_res_vol");
         if ((f = fopen(F_VOL, "r"))) {
             while (lire_vol(f, &v))
                 gtk_combo_box_append_text(GTK_COMBO_BOX(W("combo_res_vol")), v.id);
             fclose(f);
         }
-        glade_xml_signal_autoconnect(xml);
         afficher_res("treeview_reservations", 0);
     }
-    gtk_widget_show_all(W(fen));
-    gtk_main();
-    return 0;
 }
