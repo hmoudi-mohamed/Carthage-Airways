@@ -5,7 +5,7 @@
 #include "reservation.h"
 
 static GladeXML *xml;
-static char moi[20] = "P001", sel_vol[20] = "", sel_res[20] = "";
+static char moi[20] = "12345678", sel_vol[20] = "", sel_res[20] = "";
 
 #define W(n) glade_xml_get_widget(xml, n)
 #define TXT(n) gtk_entry_get_text(GTK_ENTRY(W(n)))
@@ -25,6 +25,21 @@ static void msg(const char *s)
         GTK_MESSAGE_INFO, GTK_BUTTONS_OK, "%s", s);
     gtk_dialog_run(GTK_DIALOG(d));
     gtk_widget_destroy(d);
+}
+static int confirmer(const char *question)
+{
+    GtkWidget *d = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL,
+        GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO, "%s", question);
+    int reponse = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    return reponse == GTK_RESPONSE_YES;
+}
+static int vol_complet(Reservation r)
+{
+    Reservation x;
+    if (r.statut == 2) return 0;
+    if (chercher_res(r.id, &x) && x.statut != 2 && !strcmp(x.vol, r.vol)) return 0;
+    return places_libres(r.vol) <= 0;
 }
 static void nombre(const char *lbl, const char *fmt, double v)
 {
@@ -168,6 +183,7 @@ static int valide(Reservation r)
     else if (!cin_ok(r.passager)) msg("CIN : 8 chiffres");
     else if (!date_ok(r.date.j, r.date.m, r.date.a)) msg("Date invalide");
     else if (!chercher_vol(r.vol, &v)) msg("Choisissez un vol");
+    else if (vol_complet(r)) msg("Vol complet");
     else if (r.lettre < 0) msg("Choisissez un siège");
     else if (r.statut != 2 && siege_occupe(r)) msg("Siège déjà réservé");
     else if (r.statut != 2 && conflit_horaire(r, autre)) {
@@ -234,6 +250,7 @@ H on_btn_res_modifier_clicked(void)
 }
 H on_btn_res_supprimer_clicked(void)
 {
+    if (!confirmer("Supprimer cette réservation ?")) return;
     msg(supprimer_res(TXT("entry_res_id")) ? "Supprimée" : "Introuvable");
     afficher_res("treeview_reservations", 0);
 }
