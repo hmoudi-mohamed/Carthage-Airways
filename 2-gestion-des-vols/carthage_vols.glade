@@ -1,0 +1,1182 @@
+<?xml version="1.0" standalone="no"?> <!--*- mode: xml -*-->
+<!DOCTYPE glade-interface SYSTEM "http://glade.gnome.org/glade-2.0.dtd">
+
+<glade-interface>
+<widget class="GtkWindow" id="win_vols_admin">
+<property name="visible">True</property>
+<property name="title">Carthage Airways - Gestion des vols</property>
+<property name="window_position">GTK_WIN_POS_CENTER</property>
+<property name="resizable">False</property>
+<signal name="show" handler="on_win_vols_admin_show"/>
+<child>
+<widget class="GtkFixed" id="fixed36">
+<property name="visible">True</property>
+<child>
+<widget class="GtkImage" id="fond1">
+<property name="visible">True</property>
+<property name="width_request">1100</property>
+<property name="height_request">700</property>
+<property name="pixbuf">fond_admin.png</property>
+</widget>
+<packing>
+<property name="x">0</property>
+<property name="y">0</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label3">
+<property name="visible">True</property>
+<property name="width_request">460</property>
+<property name="height_request">44</property>
+<property name="label">&lt;span foreground="#ffffff" size="22528" weight="bold"&gt;CARTHAGE &lt;/span&gt;&lt;span foreground="#f5b82e" size="22528" weight="bold"&gt;AIRWAYS&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">24</property>
+<property name="y">18</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label4">
+<property name="visible">True</property>
+<property name="width_request">256</property>
+<property name="height_request">34</property>
+<property name="label">&lt;span foreground="#f5b82e" weight="bold"&gt;ESPACE ADMINISTRATEUR&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">820</property>
+<property name="y">22</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label5">
+<property name="visible">True</property>
+<property name="width_request">500</property>
+<property name="height_request">34</property>
+<property name="label">&lt;span foreground="#f5b82e" size="17408" weight="bold"&gt;Gestion des vols&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">24</property>
+<property name="y">90</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label6">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Identifiant&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">32</property>
+<property name="y">142</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_id">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">254</property>
+<property name="y">142</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label7">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Passagers prévus&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">510</property>
+<property name="y">142</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_passagers">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">742</property>
+<property name="y">142</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label8">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Ville de départ&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">32</property>
+<property name="y">178</property>
+</packing>
+</child>
+<child>
+<widget class="GtkComboBoxEntry" id="cb_depart">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="items">Tunis
+Djerba
+Monastir
+Sfax
+Tozeur
+Paris
+Rome
+Istanbul
+Le Caire
+Dubai</property>
+<signal name="changed" handler="on_cb_depart_changed"/>
+</widget>
+<packing>
+<property name="x">254</property>
+<property name="y">178</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label9">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Ville d'arrivée&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">510</property>
+<property name="y">178</property>
+</packing>
+</child>
+<child>
+<widget class="GtkComboBoxEntry" id="cb_arrivee">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="items">Tunis
+Djerba
+Monastir
+Sfax
+Tozeur
+Paris
+Rome
+Istanbul
+Le Caire
+Dubai</property>
+<signal name="changed" handler="on_cb_arrivee_changed"/>
+</widget>
+<packing>
+<property name="x">742</property>
+<property name="y">178</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label10">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Aéroport départ (IATA)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">32</property>
+<property name="y">214</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_iata_dep">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">254</property>
+<property name="y">214</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label11">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Aéroport arrivée (IATA)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">510</property>
+<property name="y">214</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_iata_arr">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">742</property>
+<property name="y">214</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label12">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Date (JJ/MM/AAAA)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">32</property>
+<property name="y">250</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_date">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">254</property>
+<property name="y">250</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label13">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Avion affecté&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">510</property>
+<property name="y">250</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_avion">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">742</property>
+<property name="y">250</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label14">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Heure de départ (HH:MM)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">32</property>
+<property name="y">286</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_hdep">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+<signal name="changed" handler="on_heures_changed"/>
+</widget>
+<packing>
+<property name="x">254</property>
+<property name="y">286</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label15">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Heure d'arrivée (HH:MM)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">510</property>
+<property name="y">286</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_harr">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+<signal name="changed" handler="on_heures_changed"/>
+</widget>
+<packing>
+<property name="x">742</property>
+<property name="y">286</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label16">
+<property name="visible">True</property>
+<property name="width_request">210</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Durée (automatique)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">32</property>
+<property name="y">326</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="l_duree">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#f5b82e" weight="bold"&gt;-&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">254</property>
+<property name="y">326</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label17">
+<property name="visible">True</property>
+<property name="width_request">220</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Statut&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">510</property>
+<property name="y">326</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="l_statut">
+<property name="visible">True</property>
+<property name="width_request">230</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#f5b82e" weight="bold"&gt;-&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">742</property>
+<property name="y">326</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_ajouter">
+<property name="visible">True</property>
+<property name="width_request">130</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_ajouter_clicked"/>
+<child>
+<widget class="GtkImage" id="image18">
+<property name="visible">True</property>
+<property name="pixbuf">b_ajouter.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">16</property>
+<property name="y">382</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_modifier">
+<property name="visible">True</property>
+<property name="width_request">130</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_modifier_clicked"/>
+<child>
+<widget class="GtkImage" id="image19">
+<property name="visible">True</property>
+<property name="pixbuf">b_modifier.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">156</property>
+<property name="y">382</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_supprimer">
+<property name="visible">True</property>
+<property name="width_request">140</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_supprimer_clicked"/>
+<child>
+<widget class="GtkImage" id="image20">
+<property name="visible">True</property>
+<property name="pixbuf">b_supprimer.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">296</property>
+<property name="y">382</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_affecter">
+<property name="visible">True</property>
+<property name="width_request">170</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_affecter_clicked"/>
+<child>
+<widget class="GtkImage" id="image21">
+<property name="visible">True</property>
+<property name="pixbuf">b_affecter.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">446</property>
+<property name="y">382</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_annuler">
+<property name="visible">True</property>
+<property name="width_request">160</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_annuler_clicked"/>
+<child>
+<widget class="GtkImage" id="image22">
+<property name="visible">True</property>
+<property name="pixbuf">b_annuler.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">626</property>
+<property name="y">382</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_vider">
+<property name="visible">True</property>
+<property name="width_request">200</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_vider_clicked"/>
+<child>
+<widget class="GtkImage" id="image23">
+<property name="visible">True</property>
+<property name="pixbuf">b_vider.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">796</property>
+<property name="y">382</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label24">
+<property name="visible">True</property>
+<property name="width_request">36</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Vol :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">12</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_rech_id">
+<property name="visible">True</property>
+<property name="width_request">72</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">50</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label25">
+<property name="visible">True</property>
+<property name="width_request">58</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Départ :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">130</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkComboBoxEntry" id="cb_f_depart">
+<property name="visible">True</property>
+<property name="width_request">132</property>
+<property name="height_request">30</property>
+<property name="items">Tunis
+Djerba
+Monastir
+Sfax
+Tozeur
+Paris
+Rome
+Istanbul
+Le Caire
+Dubai</property>
+</widget>
+<packing>
+<property name="x">190</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label26">
+<property name="visible">True</property>
+<property name="width_request">62</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Arrivée :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">330</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkComboBoxEntry" id="cb_f_arrivee">
+<property name="visible">True</property>
+<property name="width_request">132</property>
+<property name="height_request">30</property>
+<property name="items">Tunis
+Djerba
+Monastir
+Sfax
+Tozeur
+Paris
+Rome
+Istanbul
+Le Caire
+Dubai</property>
+</widget>
+<packing>
+<property name="x">394</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label27">
+<property name="visible">True</property>
+<property name="width_request">44</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Date :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">534</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="e_f_date">
+<property name="visible">True</property>
+<property name="width_request">96</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">580</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_rechercher">
+<property name="visible">True</property>
+<property name="width_request">104</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_rechercher_clicked"/>
+<child>
+<widget class="GtkImage" id="image28">
+<property name="visible">True</property>
+<property name="pixbuf">b_rechercher.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">684</property>
+<property name="y">427</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="b_tout">
+<property name="visible">True</property>
+<property name="width_request">120</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_b_tout_clicked"/>
+<child>
+<widget class="GtkImage" id="image29">
+<property name="visible">True</property>
+<property name="pixbuf">b_tout.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">794</property>
+<property name="y">427</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label30">
+<property name="visible">True</property>
+<property name="width_request">30</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Tri :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">920</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkComboBox" id="cb_tri">
+<property name="visible">True</property>
+<property name="width_request">132</property>
+<property name="height_request">30</property>
+<property name="items">Date
+Identifiant
+Passagers
+Durée</property>
+<signal name="changed" handler="on_cb_tri_changed"/>
+</widget>
+<packing>
+<property name="x">954</property>
+<property name="y">430</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label31">
+<property name="visible">True</property>
+<property name="width_request">70</property>
+<property name="height_request">26</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Afficher :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">16</property>
+<property name="y">470</property>
+</packing>
+</child>
+<child>
+<widget class="GtkRadioButton" id="r_tous">
+<property name="visible">True</property>
+<property name="width_request">130</property>
+<property name="height_request">26</property>
+<property name="can_focus">True</property>
+<property name="active">True</property>
+<property name="draw_indicator">True</property>
+<signal name="toggled" handler="on_r_tous_toggled"/>
+<child>
+<widget class="GtkLabel" id="label32">
+<property name="visible">True</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Tous les vols&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">96</property>
+<property name="y">470</property>
+</packing>
+</child>
+<child>
+<widget class="GtkRadioButton" id="r_prog">
+<property name="visible">True</property>
+<property name="width_request">130</property>
+<property name="height_request">26</property>
+<property name="can_focus">True</property>
+<property name="active">False</property>
+<property name="draw_indicator">True</property>
+<property name="group">r_tous</property>
+<signal name="toggled" handler="on_r_prog_toggled"/>
+<child>
+<widget class="GtkLabel" id="label33">
+<property name="visible">True</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Programmés&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">236</property>
+<property name="y">470</property>
+</packing>
+</child>
+<child>
+<widget class="GtkRadioButton" id="r_annules">
+<property name="visible">True</property>
+<property name="width_request">110</property>
+<property name="height_request">26</property>
+<property name="can_focus">True</property>
+<property name="active">False</property>
+<property name="draw_indicator">True</property>
+<property name="group">r_tous</property>
+<signal name="toggled" handler="on_r_annules_toggled"/>
+<child>
+<widget class="GtkLabel" id="label34">
+<property name="visible">True</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Annulés&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">376</property>
+<property name="y">470</property>
+</packing>
+</child>
+<child>
+<widget class="GtkScrolledWindow" id="scrolledwindow35">
+<property name="visible">True</property>
+<property name="width_request">1068</property>
+<property name="height_request">186</property>
+<property name="hscrollbar_policy">GTK_POLICY_AUTOMATIC</property>
+<property name="vscrollbar_policy">GTK_POLICY_AUTOMATIC</property>
+<property name="shadow_type">GTK_SHADOW_IN</property>
+<child>
+<widget class="GtkTreeView" id="tv_vols">
+<property name="visible">True</property>
+<property name="can_focus">True</property>
+<property name="headers_visible">True</property>
+<signal name="cursor_changed" handler="on_tv_vols_cursor_changed"/>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">16</property>
+<property name="y">502</property>
+</packing>
+</child>
+</widget>
+</child>
+</widget>
+<widget class="GtkWindow" id="win_vols_passager">
+<property name="visible">True</property>
+<property name="title">Carthage Airways - Rechercher un vol</property>
+<property name="window_position">GTK_WIN_POS_CENTER</property>
+<property name="resizable">False</property>
+<signal name="show" handler="on_win_vols_passager_show"/>
+<child>
+<widget class="GtkFixed" id="fixed53">
+<property name="visible">True</property>
+<child>
+<widget class="GtkImage" id="fond37">
+<property name="visible">True</property>
+<property name="width_request">1100</property>
+<property name="height_request">600</property>
+<property name="pixbuf">fond_passager.png</property>
+</widget>
+<packing>
+<property name="x">0</property>
+<property name="y">0</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label39">
+<property name="visible">True</property>
+<property name="width_request">460</property>
+<property name="height_request">44</property>
+<property name="label">&lt;span foreground="#ffffff" size="22528" weight="bold"&gt;CARTHAGE &lt;/span&gt;&lt;span foreground="#f5b82e" size="22528" weight="bold"&gt;AIRWAYS&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">24</property>
+<property name="y">18</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label40">
+<property name="visible">True</property>
+<property name="width_request">256</property>
+<property name="height_request">34</property>
+<property name="label">&lt;span foreground="#f5b82e" weight="bold"&gt;ESPACE PASSAGER&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">1</property>
+</widget>
+<packing>
+<property name="x">820</property>
+<property name="y">22</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label41">
+<property name="visible">True</property>
+<property name="width_request">500</property>
+<property name="height_request">34</property>
+<property name="label">&lt;span foreground="#f5b82e" size="17408" weight="bold"&gt;Rechercher un vol&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">24</property>
+<property name="y">90</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label42">
+<property name="visible">True</property>
+<property name="width_request">110</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Ville de départ :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">24</property>
+<property name="y">140</property>
+</packing>
+</child>
+<child>
+<widget class="GtkComboBoxEntry" id="cbp_depart">
+<property name="visible">True</property>
+<property name="width_request">160</property>
+<property name="height_request">30</property>
+<property name="items">Tunis
+Djerba
+Monastir
+Sfax
+Tozeur
+Paris
+Rome
+Istanbul
+Le Caire
+Dubai</property>
+</widget>
+<packing>
+<property name="x">138</property>
+<property name="y">140</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label43">
+<property name="visible">True</property>
+<property name="width_request">90</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Destination :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">312</property>
+<property name="y">140</property>
+</packing>
+</child>
+<child>
+<widget class="GtkComboBoxEntry" id="cbp_arrivee">
+<property name="visible">True</property>
+<property name="width_request">160</property>
+<property name="height_request">30</property>
+<property name="items">Tunis
+Djerba
+Monastir
+Sfax
+Tozeur
+Paris
+Rome
+Istanbul
+Le Caire
+Dubai</property>
+</widget>
+<packing>
+<property name="x">406</property>
+<property name="y">140</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label44">
+<property name="visible">True</property>
+<property name="width_request">44</property>
+<property name="height_request">30</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Date :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">580</property>
+<property name="y">140</property>
+</packing>
+</child>
+<child>
+<widget class="GtkEntry" id="ep_date">
+<property name="visible">True</property>
+<property name="width_request">140</property>
+<property name="height_request">30</property>
+<property name="can_focus">True</property>
+<property name="editable">True</property>
+<property name="width_chars">5</property>
+</widget>
+<packing>
+<property name="x">628</property>
+<property name="y">140</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="bp_rechercher">
+<property name="visible">True</property>
+<property name="width_request">130</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_bp_rechercher_clicked"/>
+<child>
+<widget class="GtkImage" id="image45">
+<property name="visible">True</property>
+<property name="pixbuf">bp_rechercher.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">782</property>
+<property name="y">137</property>
+</packing>
+</child>
+<child>
+<widget class="GtkButton" id="bp_tous">
+<property name="visible">True</property>
+<property name="width_request">154</property>
+<property name="height_request">36</property>
+<property name="can_focus">True</property>
+<property name="relief">GTK_RELIEF_NONE</property>
+<signal name="clicked" handler="on_bp_tous_clicked"/>
+<child>
+<widget class="GtkImage" id="image46">
+<property name="visible">True</property>
+<property name="pixbuf">bp_tous.png</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">922</property>
+<property name="y">137</property>
+</packing>
+</child>
+<child>
+<widget class="GtkLabel" id="label47">
+<property name="visible">True</property>
+<property name="width_request">70</property>
+<property name="height_request">26</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Départ :&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+<packing>
+<property name="x">24</property>
+<property name="y">184</property>
+</packing>
+</child>
+<child>
+<widget class="GtkRadioButton" id="rp_journee">
+<property name="visible">True</property>
+<property name="width_request">170</property>
+<property name="height_request">26</property>
+<property name="can_focus">True</property>
+<property name="active">True</property>
+<property name="draw_indicator">True</property>
+<signal name="toggled" handler="on_rp_journee_toggled"/>
+<child>
+<widget class="GtkLabel" id="label48">
+<property name="visible">True</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Toute la journée&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">100</property>
+<property name="y">184</property>
+</packing>
+</child>
+<child>
+<widget class="GtkRadioButton" id="rp_matin">
+<property name="visible">True</property>
+<property name="width_request">180</property>
+<property name="height_request">26</property>
+<property name="can_focus">True</property>
+<property name="active">False</property>
+<property name="draw_indicator">True</property>
+<property name="group">rp_journee</property>
+<signal name="toggled" handler="on_rp_matin_toggled"/>
+<child>
+<widget class="GtkLabel" id="label49">
+<property name="visible">True</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Matin (avant 12h)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">284</property>
+<property name="y">184</property>
+</packing>
+</child>
+<child>
+<widget class="GtkRadioButton" id="rp_apm">
+<property name="visible">True</property>
+<property name="width_request">200</property>
+<property name="height_request">26</property>
+<property name="can_focus">True</property>
+<property name="active">False</property>
+<property name="draw_indicator">True</property>
+<property name="group">rp_journee</property>
+<signal name="toggled" handler="on_rp_apm_toggled"/>
+<child>
+<widget class="GtkLabel" id="label50">
+<property name="visible">True</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Après-midi (12h-18h)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">478</property>
+<property name="y">184</property>
+</packing>
+</child>
+<child>
+<widget class="GtkRadioButton" id="rp_soir">
+<property name="visible">True</property>
+<property name="width_request">170</property>
+<property name="height_request">26</property>
+<property name="can_focus">True</property>
+<property name="active">False</property>
+<property name="draw_indicator">True</property>
+<property name="group">rp_journee</property>
+<signal name="toggled" handler="on_rp_soir_toggled"/>
+<child>
+<widget class="GtkLabel" id="label51">
+<property name="visible">True</property>
+<property name="label">&lt;span foreground="#ffffff"&gt;Soir (après 18h)&lt;/span&gt;</property>
+<property name="use_markup">True</property>
+<property name="xalign">0</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">692</property>
+<property name="y">184</property>
+</packing>
+</child>
+<child>
+<widget class="GtkScrolledWindow" id="scrolledwindow52">
+<property name="visible">True</property>
+<property name="width_request">1076</property>
+<property name="height_request">350</property>
+<property name="hscrollbar_policy">GTK_POLICY_AUTOMATIC</property>
+<property name="vscrollbar_policy">GTK_POLICY_AUTOMATIC</property>
+<property name="shadow_type">GTK_SHADOW_IN</property>
+<child>
+<widget class="GtkTreeView" id="tvp_vols">
+<property name="visible">True</property>
+<property name="can_focus">True</property>
+<property name="headers_visible">True</property>
+</widget>
+</child>
+</widget>
+<packing>
+<property name="x">12</property>
+<property name="y">236</property>
+</packing>
+</child>
+</widget>
+</child>
+</widget>
+</glade-interface>

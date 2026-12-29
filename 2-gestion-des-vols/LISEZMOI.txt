@@ -1,0 +1,30 @@
+GESTION DES VOLS - version Glade 2
+
+A) TEST RAPIDE (sans Glade)
+   sudo apt install build-essential libgtk2.0-dev libglade2-dev
+   make -f Makefile.apercu
+   ./apercu_vols              (admin)
+   ./apercu_vols passager     (passager)
+
+B) AVEC GLADE 2
+   1. Gardez une COPIE du dossier avant de commencer.
+   2. Ouvrir carthage_vols.glade dans Glade 2.
+   3. Cliquer sur "Build" (Construire) : Glade crée interface.c, support.c, main.c.
+      src/callbacks.c (déjà rempli) doit rester celui de ce dossier.
+   4. Dans src/Makefile.am, ajouter  vol.c vol.h  à la liste  ..._SOURCES
+   5. Dans le terminal, à la racine du projet :
+        ./autogen.sh
+        make
+        ./src/carthage_vols
+      (le main.c de Glade peut ouvrir les deux fenêtres : gardez celle voulue)
+
+C) INTEGRER DANS LE PROJET COMMUN
+   - Copier les fenêtres win_vols_admin / win_vols_passager dans le projet Glade commun,
+     les images dans pixmaps/, vol.c et vol.h dans src/, et le contenu de callbacks.c
+     à la suite du callbacks.c commun (avec ses #include).
+   - Dans le bouton "Vols" du menu :
+        GtkWidget *f = create_win_vols_admin();
+        gtk_widget_show(f);
+
+IMPORTANT : ne renommez pas les widgets (b_ajouter, e_id, tv_vols...).
+Lancez le programme depuis la racine du projet (c'est là qu'est vols.txt).
