@@ -1,0 +1,7 @@
+# make -f Makefile.apercu   puis   ./apercu_vols [passager]
+PKG    = gtk+-2.0 libglade-2.0
+CFLAGS = -Wall -Wno-deprecated-declarations -Iapercu -Isrc `pkg-config --cflags $(PKG)`
+
+apercu_vols: apercu/apercu.c src/callbacks.c src/vol.c carthage_vols.glade
+	cp carthage_vols.glade pixmaps/apercu.glade
+	gcc $(CFLAGS) -rdynamic apercu/apercu.c src/callbacks.c src/vol.c -o apercu_vols `pkg-config --libs $(PKG)`

@@ -1,0 +1,4 @@
+*.o
+apercu_vols
+pixmaps/apercu.glade
+vols.txt
