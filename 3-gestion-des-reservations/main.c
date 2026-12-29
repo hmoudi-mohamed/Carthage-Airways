@@ -41,6 +41,13 @@ static int vol_complet(Reservation r)
     if (chercher_res(r.id, &x) && x.statut != 2 && !strcmp(x.vol, r.vol)) return 0;
     return places_libres(r.vol) <= 0;
 }
+static int vol_parti(Vol v)
+{
+    struct tm t = {0};
+    t.tm_mday = v.d.j; t.tm_mon = v.d.m - 1; t.tm_year = v.d.a - 1900;
+    t.tm_hour = v.d.h; t.tm_min = v.d.mn; t.tm_isdst = -1;
+    return difftime(mktime(&t), time(NULL)) <= 0;
+}
 static void nombre(const char *lbl, const char *fmt, double v)
 {
     char s[60];
@@ -110,6 +117,12 @@ static void trier(void)
     gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(m), 0,
         ON("radio_res_decroissant") ? GTK_SORT_DESCENDING : GTK_SORT_ASCENDING);
 }
+static void compter(const char *lbl, const char *fmt, GtkListStore *s)
+{
+    char t[60];
+    sprintf(t, fmt, gtk_tree_model_iter_n_children(GTK_TREE_MODEL(s), NULL));
+    LBL(lbl, t);
+}
 /* filtre : 0 tout, 1 recherche, 2 classe/statut/date, 3 mes reservations */
 static void afficher_res(const char *tree, int filtre)
 {
@@ -141,6 +154,13 @@ static void afficher_res(const char *tree, int filtre)
     }
     fclose(f);
     if (filtre != 3) trier();
+    compter(filtre == 3 ? "label_pas_mes_compteur" : "label_res_compteur",
+        "%d réservation(s) affichée(s)", s);
+    if (filtre == 0) {
+        char *vol = combo_txt("combo_res_vol");
+        if (vol) nombre("label_res_places", "%.0f", places_libres(vol));
+        g_free(vol);
+    }
 }
 static void afficher_vols(int filtre)
 {
@@ -162,6 +182,7 @@ static void afficher_vols(int filtre)
         ligne(s, v.id, v.dep, v.dest, d, a, p, n);
     }
     fclose(f);
+    compter("label_pas_vols_compteur", "%d vol(s) affiché(s)", s);
 }
 static int date_ok(int j, int m, int a)
 {
@@ -183,6 +204,7 @@ static int valide(Reservation r)
     else if (!cin_ok(r.passager)) msg("CIN : 8 chiffres");
     else if (!date_ok(r.date.j, r.date.m, r.date.a)) msg("Date invalide");
     else if (!chercher_vol(r.vol, &v)) msg("Choisissez un vol");
+    else if (r.statut != 2 && vol_parti(v)) msg("Ce vol est déjà parti");
     else if (vol_complet(r)) msg("Vol complet");
     else if (r.lettre < 0) msg("Choisissez un siège");
     else if (r.statut != 2 && siege_occupe(r)) msg("Siège déjà réservé");
@@ -316,7 +338,7 @@ static void prix_passager(void)
 {
     Reservation r = saisie_passager();
     Vol v;
-    float services = 25 * r.repas + 60 * r.bagages;
+    float services = 20 * r.repas + 15 * r.pmr + 40 * r.bagages;
     if (!chercher_vol(r.vol, &v)) return;
     nombre("label_pas_base", "%.2f DT", v.prix);
     nombre("label_pas_supclasse", "%.2f DT", r.prix - v.prix - services);
@@ -418,6 +440,18 @@ H on_btn_pas_a_calculer_clicked(void)
     if (!res_a_annuler(&r)) return;
     m = remboursement(r);
     LBL("label_pas_a_vol", r.vol);
+    {
+        Vol v;
+        struct tm t = {0};
+        char d[40];
+        if (chercher_vol(r.vol, &v)) {
+            sprintf(d, "%02d/%02d/%d %02d:%02d", v.d.j, v.d.m, v.d.a, v.d.h, v.d.mn);
+            LBL("label_pas_a_depart", d);
+            t.tm_mday = v.d.j; t.tm_mon = v.d.m - 1; t.tm_year = v.d.a - 1900;
+            t.tm_hour = v.d.h; t.tm_min = v.d.mn; t.tm_isdst = -1;
+            nombre("label_pas_a_delai", "%.0f h", difftime(mktime(&t), time(NULL)) / 3600);
+        }
+    }
     nombre("label_pas_a_paye", "%.2f DT", r.prix);
     nombre("label_pas_a_taux", "%.0f %%", r.prix > 0 ? 100 * m / r.prix : 0);
     nombre("label_pas_a_rembourse", "%.2f DT", m);
@@ -428,6 +462,14 @@ H on_btn_pas_a_confirmer_clicked(void)
     Reservation r;
     char s[80];
     if (!res_a_annuler(&r)) { msg("Choisissez une réservation"); return; }
+    {
+        Vol v;
+        if (chercher_vol(r.vol, &v) && vol_parti(v)) {
+            msg("Vol déjà parti : annulation impossible");
+            return;
+        }
+    }
+    if (!confirmer("Annuler cette réservation ?")) return;
     sprintf(s, "Réservation annulée. Remboursement : %.2f DT", remboursement(r));
     r.statut = 2;
     if (modifier_res(r)) msg(s);

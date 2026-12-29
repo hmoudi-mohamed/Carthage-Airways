@@ -119,10 +119,10 @@ int conflit_horaire(Reservation r, char *autre)
 }
 float calculer_prix(Reservation r)
 {
-    const float coef[] = {1.0, 1.8, 3.0};
+    const float coef[] = {1.0, 1.8, 2.5};
     Vol v;
     if (!chercher_vol(r.vol, &v)) return 0;
-    return v.prix * coef[r.classe] + 25 * r.repas + 60 * r.bagages;   /* PMR gratuit */
+    return v.prix * coef[r.classe] + 20 * r.repas + 15 * r.pmr + 40 * r.bagages;   /* PMR gratuit */
 }
 float remboursement(Reservation r)
 {
