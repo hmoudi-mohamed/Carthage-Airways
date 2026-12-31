@@ -231,12 +231,24 @@ const char *vol_annuler(const char *id)
 const char *vol_affecter(const char *id, const char *avion)
 {
     int n = vol_charger(vols, VOL_MAX), i = vol_index(vols, n, id);
+    Avion avions[AVION_MAX];
+    int na, j;
     Vol essai;
 
     if (i < 0)              return "Aucun vol avec cet identifiant.";
     if (vols[i].annule)     return "Impossible : ce vol est annulé.";
     if (!avion[0] || strchr(avion, ';'))
                             return "Saisissez un avion valide.";
+
+    /* 1) l'avion existe-t-il ? */
+    na = avion_charger(avions, AVION_MAX);
+    j  = avion_index(avions, na, avion);
+    if (j < 0)              return "Aucun avion avec cet identifiant.";
+
+    /* 2) la capacite est-elle suffisante ? */
+    if (vols[i].passagers > avions[j].capacite)
+                            return "Capacité de l'avion insuffisante pour ce vol.";
+
     essai = vols[i];
     snprintf(essai.avion, sizeof essai.avion, "%s", avion);
     if (avion_occupe(vols, n, &essai))
