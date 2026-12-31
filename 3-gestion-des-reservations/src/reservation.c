@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "reservation.h"
@@ -16,11 +17,50 @@ static void ecrire_res(FILE *f, Reservation r)
         r.date.j, r.date.m, r.date.a, r.classe, r.rang, r.lettre, r.statut,
         r.repas, r.pmr, r.bagages, r.prix);
 }
+/* prix.txt : "id prix" (le module vols n'a pas de prix) */
+static float prix_vol(const char *id)
+{
+    char v[20];
+    float p, r = 0;
+    FILE *f = fopen("prix.txt", "r");
+    if (!f) return 0;
+    while (!r && fscanf(f, "%19s %f", v, &p) == 2)
+        if (!strcmp(v, id)) r = p;
+    fclose(f);
+    return r;
+}
+/* format du module vols :
+   id;passagers;dep;arr;iata;iata;JJ/MM/AAAA;avion;HH:MM;HH:MM;annule */
 int lire_vol(FILE *f, Vol *v)
 {
-    return fscanf(f, "%19s %29s %29s %d %d %d %d %d %d %d %d %d %d %f %d",
-        v->id, v->dep, v->dest, &v->d.j, &v->d.m, &v->d.a, &v->d.h, &v->d.mn,
-        &v->ar.j, &v->ar.m, &v->ar.a, &v->ar.h, &v->ar.mn, &v->prix, &v->places) == 15;
+    char l[512], *c[11], *p;
+    int n;
+    while (fgets(l, sizeof l, f)) {
+        l[strcspn(l, "\r\n")] = '\0';
+        for (n = 0, p = l; p && n < 11; n++) {
+            c[n] = p;
+            if ((p = strchr(p, ';'))) *p++ = '\0';
+        }
+        if (n < 11 || sscanf(c[6], "%d/%d/%d", &v->d.j, &v->d.m, &v->d.a) != 3
+            || sscanf(c[8], "%d:%d", &v->d.h, &v->d.mn) != 2) continue;
+        v->ar = v->d;
+        if (sscanf(c[9], "%d:%d", &v->ar.h, &v->ar.mn) != 2) continue;
+        if (v->ar.h * 60 + v->ar.mn <= v->d.h * 60 + v->d.mn) {   /* lendemain */
+            struct tm t = {0};
+            t.tm_mday = v->d.j + 1; t.tm_mon = v->d.m - 1; t.tm_year = v->d.a - 1900;
+            t.tm_hour = 12;
+            mktime(&t);
+            v->ar.j = t.tm_mday; v->ar.m = t.tm_mon + 1; v->ar.a = t.tm_year + 1900;
+        }
+        snprintf(v->id, sizeof v->id, "%s", c[0]);
+        snprintf(v->dep, sizeof v->dep, "%s", c[2]);
+        snprintf(v->dest, sizeof v->dest, "%s", c[3]);
+        v->places = atoi(c[1]);
+        v->annule = atoi(c[10]);
+        v->prix = prix_vol(v->id);
+        return 1;
+    }
+    return 0;
 }
 int chercher_res(const char *id, Reservation *r)
 {
@@ -130,5 +170,5 @@ float remboursement(Reservation r)
     double h;
     if (!chercher_vol(r.vol, &v)) return 0;
     h = difftime(temps(v.d), time(NULL)) / 3600;
-    return h > 48 ? r.prix : h >= 24 ? r.prix / 2 : 0;
+    return v.annule || h > 48 ? r.prix : h >= 24 ? r.prix / 2 : 0;
 }

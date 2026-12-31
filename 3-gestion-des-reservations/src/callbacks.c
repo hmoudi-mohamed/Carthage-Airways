@@ -175,6 +175,7 @@ static void afficher_vols(int filtre)
     FILE *f = fopen(F_VOL, "r");
     if (!f) return;
     while (lire_vol(f, &v)) {
+        if (v.annule) continue;
         if (filtre && (!strstr(v.dep, TXT("entry_pas_depart"))
             || !strstr(v.dest, TXT("entry_pas_destination")))) continue;
         if (filtre && ON("check_pas_date") && (v.d.j != INT("spin_pas_r_jour")
@@ -210,6 +211,8 @@ static int valide(Reservation r)
     else if (!chercher_vol(r.vol, &v)) msg("Choisissez un vol");
     else if (r.statut != 2 && vol_parti(v)) msg("Ce vol est déjà parti");
     else if (vol_complet(r)) msg("Vol complet");
+    else if (r.statut != 2 && v.annule) msg("Ce vol est annulé");
+    else if (r.statut != 2 && v.prix <= 0) msg("Prix non défini pour ce vol (prix.txt)");
     else if (r.lettre < 0) msg("Choisissez un siège");
     else if (r.statut != 2 && siege_occupe(r)) msg("Siège déjà réservé");
     else if (r.statut != 2 && conflit_horaire(r, autre)) {

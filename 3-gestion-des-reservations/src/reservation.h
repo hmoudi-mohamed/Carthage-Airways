@@ -5,7 +5,7 @@
 #define F_VOL "vols.txt"
 
 typedef struct { int j, m, a, h, mn; } Date;
-typedef struct { char id[20], dep[30], dest[30]; Date d, ar; float prix; int places; } Vol;
+typedef struct { char id[20], dep[40], dest[40]; Date d, ar; float prix; int places, annule; } Vol;
 typedef struct {
     char id[20], passager[20], vol[20];
     Date date;                               /* date de reservation */
